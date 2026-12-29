@@ -28,3 +28,7 @@ La voce **Avvia al login** funziona con l'app in `~/Applications`.
 ## Note
 
 Le notizie arrivano dal feed RSS di Google News in italiano (ultimi 2 giorni). La barra è pensata per il Dock posizionato in basso.
+
+## Licenza
+
+[MIT](LICENSE)
