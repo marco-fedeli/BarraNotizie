@@ -2,6 +2,10 @@
 
 Una piccola barra per macOS che mostra le notizie di Google News nello spazio libero a destra del Dock.
 
+![La barra in funzione](docs/demo.gif)
+
+*Animazione dimostrativa con notizie e testate inventate.*
+
 ## Cosa fa
 
 - Un titolo alla volta, dal più recente, con icona dell'argomento, fonte, numero e data
