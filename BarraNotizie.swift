@@ -101,6 +101,7 @@ final class VistaBarra: NSView {
     let titolo = NSTextField(wrappingLabelWithString: "Carico il feed…")
     var alClic: () -> Void = {}
     var alPassaggio: (Bool) -> Void = { _ in }
+    var alPassaggioIcona: (Bool) -> Void = { _ in }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -108,9 +109,17 @@ final class VistaBarra: NSView {
         // activeAlways: la barra non è mai l'app in primo piano
         addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways],
                                        owner: self, userInfo: nil))
+        // zona dell'icona: i suggerimenti di sistema non compaiono se l'app non è in primo piano
+        addTrackingArea(NSTrackingArea(rect: NSRect(x: 34, y: bounds.height - 23, width: 20, height: 20),
+                                       options: [.mouseEnteredAndExited, .activeAlways],
+                                       owner: self, userInfo: ["icona": true]))
     }
-    override func mouseEntered(with event: NSEvent) { alPassaggio(true) }
-    override func mouseExited(with event: NSEvent) { alPassaggio(false) }
+    override func mouseEntered(with event: NSEvent) {
+        if event.trackingArea?.userInfo?["icona"] != nil { alPassaggioIcona(true) } else { alPassaggio(true) }
+    }
+    override func mouseExited(with event: NSEvent) {
+        if event.trackingArea?.userInfo?["icona"] != nil { alPassaggioIcona(false) } else { alPassaggio(false) }
+    }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -246,6 +255,14 @@ final class Barra: NSObject, NSApplicationDelegate {
         vista.argomentoDopo.action = #selector(argomentoSuccessivo)
         vista.copia.target = self
         vista.copia.action = #selector(copiaNotizia)
+        vista.alPassaggioIcona = { [weak self] sopra in
+            guard let self else { return }
+            if sopra {
+                self.vista.fonte.attributedStringValue = self.intestazione(self.argomento.uppercased())
+            } else {
+                self.mostra()
+            }
+        }
         let menu = NSMenu()
         for (nome, azione) in [("Notizia precedente", #selector(precedente)), ("Notizia successiva", #selector(avanti)), ("Aggiorna ora", #selector(aggiorna))] {
             menu.addItem(withTitle: nome, action: azione, keyEquivalent: "").target = self
@@ -470,7 +487,6 @@ final class Barra: NSObject, NSApplicationDelegate {
         indice = min(indice, notizie.count - 1)
         let n = notizie[indice]
         vista.fonte.attributedStringValue = intestazione(n.fonte.uppercased())
-        vista.fonte.toolTip = argomento
         // numero verde, data arancione, pallino delle nuove rosso
         let destra = NSMutableParagraphStyle()
         destra.alignment = .right
